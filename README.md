@@ -34,3 +34,11 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Razorpay server configuration
+
+Copy `.env.example` to `.env.local` and replace the placeholders with server-side Razorpay test credentials. Do not prefix these variables with `NEXT_PUBLIC_` or commit real credentials.
+
+Configure the Razorpay webhook URL as `/api/webhooks/razorpay` for `payment.captured`, `payment.failed`, and `payment.authorized` events. Use the webhook secret separately from the API key secret. The order and verification APIs derive prices from published course records; the browser must not provide the charge amount. Apply the Supabase migrations in order before using payment routes.
+
+Run `npm run test:payments` for payment helper tests. Database integration cases run only when `SUPABASE_TEST_URL` is a local Supabase URL and `SUPABASE_TEST_SERVICE_ROLE_KEY` is configured.

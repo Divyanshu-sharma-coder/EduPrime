@@ -37,9 +37,10 @@ export async function proxy(request: NextRequest) {
   const requiresDeveloper = isProtectedPath(pathname, "/developer");
   const isEmergencyPage = pathname === "/emergency";
   const isMuxWebhook = pathname === "/api/webhooks/mux";
+  const isRazorpayWebhook = pathname === "/api/webhooks/razorpay";
   const isAuthPath = pathname === "/login" || pathname === "/signup" || pathname === "/forgot-password" || pathname.startsWith("/auth/");
 
-  if (!isEmergencyPage && !isMuxWebhook) {
+  if (!isEmergencyPage && !isMuxWebhook && !isRazorpayWebhook) {
     const { data: platformSettings, error: settingsError } = await supabase
       .from("platform_settings")
       .select("emergency_lock")
