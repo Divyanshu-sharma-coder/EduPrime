@@ -2,6 +2,8 @@ export type CourseLesson = {
   id: string;
   title: string;
   position: number;
+  duration: number;
+  is_preview: boolean;
 };
 
 export type CourseModule = {

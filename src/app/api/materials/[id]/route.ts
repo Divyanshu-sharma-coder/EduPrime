@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase/server";
 import { requireServerRoles } from "@/lib/auth/authorization";
+import { requireCourseAccess, requireCourseStaffAccess, requireLessonAccess, requireLessonStaffAccess } from "@/lib/auth/lesson-access";
 
 const SIGNED_URL_SECONDS = 10 * 60;
 
@@ -21,9 +22,29 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   const result = await getMaterial(id);
   if ("error" in result) return Response.json({ error: result.error }, { status: 404 });
 
+  const lessonAccess = result.material.lesson_id
+    ? await requireLessonAccess(result.material.lesson_id)
+    : await requireCourseAccess(result.material.course_id);
+  if (!lessonAccess.ok) {
+    if (lessonAccess.status === 401 || lessonAccess.status === 500) {
+      return Response.json({ error: lessonAccess.error }, { status: lessonAccess.status });
+    }
+
+    const staffAccess = result.material.lesson_id
+      ? await requireLessonStaffAccess(result.material.lesson_id)
+      : await requireCourseStaffAccess(result.material.course_id);
+    if (!staffAccess.ok) return Response.json({ error: staffAccess.error }, { status: staffAccess.status });
+  }
+
   const { data, error } = await result.supabase.storage.from("study-materials").createSignedUrl(result.material.storage_path, SIGNED_URL_SECONDS);
   if (error || !data?.signedUrl) return Response.json({ error: "This material link has expired or is unavailable." }, { status: 404 });
-  return Response.redirect(data.signedUrl);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: data.signedUrl,
+      "Cache-Control": "private, no-store",
+    },
+  });
 }
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {

@@ -1,25 +1,9 @@
 import Mux from "@mux/ts";
-import { createClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
-
-function getServiceClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-  if (!url || !serviceRoleKey) {
-    throw new Error("Supabase service credentials are not configured.");
-  }
-
-  return createClient(url, serviceRoleKey, {
-    auth: {
-      autoRefreshToken: false,
-      persistSession: false,
-    },
-  });
-}
+import { createAdminClient } from "@/lib/supabase/admin";
 
 async function findLesson(
-  supabase: ReturnType<typeof getServiceClient>,
+  supabase: ReturnType<typeof createAdminClient>,
   uploadId: string | undefined,
   assetId: string | undefined,
 ) {
@@ -78,9 +62,9 @@ export async function POST(request: Request) {
     return Response.json({ received: true, ignored: true });
   }
 
-  let supabase: ReturnType<typeof getServiceClient>;
+  let supabase: ReturnType<typeof createAdminClient>;
   try {
-    supabase = getServiceClient();
+    supabase = createAdminClient();
   } catch {
     return Response.json({ error: "Webhook database access is not configured." }, { status: 500 });
   }

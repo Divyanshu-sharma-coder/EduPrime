@@ -23,3 +23,20 @@ export async function createMuxDirectUpload(corsOrigin: string) {
 export async function cancelMuxDirectUpload(uploadId: string) {
   return getMuxClient().video.uploads.cancel(uploadId);
 }
+
+export async function createMuxPlaybackToken(playbackId: string) {
+  const keyId = process.env.MUX_SIGNING_KEY_ID;
+  const keySecret = process.env.MUX_PRIVATE_KEY;
+
+  if (!keyId || !keySecret) {
+    throw new Error("Mux playback signing keys are not configured.");
+  }
+
+  const mux = new Mux();
+  return mux.jwt.signPlaybackId(playbackId, {
+    type: "video",
+    expiration: "15m",
+    keyId,
+    keySecret,
+  });
+}

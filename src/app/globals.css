@@ -208,6 +208,7 @@ button:focus-visible, a:focus-visible {
 .lesson-actions button { display: grid; padding: 4px; border: 0; color: var(--slate-600); background: transparent; cursor: pointer; }
 .lesson-actions button:disabled { opacity: .3; cursor: default; }
 .add-lesson, .text-button { display: inline-flex; align-items: center; gap: 6px; border: 0; color: var(--teal-500); background: transparent; font: 600 .85rem inherit; cursor: pointer; }
+.lesson-actions .text-button { padding: 4px 8px; white-space: nowrap; }
 .add-lesson { padding: 11px 15px; }
 .teacher-empty { display: grid; justify-items: center; gap: 10px; padding: 42px 12px 20px; color: var(--slate-600); text-align: center; }
 .teacher-empty p { margin: 0; }
@@ -402,6 +403,20 @@ button:focus-visible, a:focus-visible {
 .user-row > div { display: grid; gap: 4px; min-width: 0; }
 .user-row strong, .user-row small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .user-row select { min-width: 125px; padding: 8px; border: 1px solid var(--mist-200); border-radius: 7px; background: white; }
+.finance-member-add { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 12px; align-items: end; margin-top: 20px; }
+.finance-member-add label { grid-column: 1 / -1; color: var(--navy-900); font-size: .84rem; font-weight: 600; }
+.finance-member-add select { min-width: 0; padding: 11px 12px; border: 1px solid var(--mist-200); border-radius: 8px; background: white; font: inherit; }
+.finance-member-add button:disabled, .finance-member-row button:disabled { opacity: .6; cursor: default; }
+.finance-member-list { margin-top: 20px; }
+.finance-member-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 13px 0; border-top: 1px solid var(--mist-200); }
+.finance-member-row > span { display: grid; gap: 4px; min-width: 0; }
+.finance-member-row small { overflow-wrap: anywhere; color: var(--slate-600); }
+.finance-table-wrap { overflow-x: auto; margin-top: 18px; }
+.finance-table { width: 100%; min-width: 960px; border-collapse: collapse; color: var(--navy-900); font-size: .82rem; }
+.finance-table th, .finance-table td { padding: 12px 10px; border-top: 1px solid var(--mist-200); text-align: left; vertical-align: top; }
+.finance-table th { color: var(--slate-600); font-size: .72rem; text-transform: uppercase; letter-spacing: .04em; }
+.finance-table td small { display: block; margin-top: 4px; color: var(--slate-600); }
+.finance-table code { overflow-wrap: anywhere; font-size: .72rem; }
 .activity-card { margin-top: 20px; }
 .activity-list { margin-top: 20px; }
 .activity-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--mist-200); color: var(--navy-900); text-transform: capitalize; }
@@ -441,6 +456,9 @@ button:focus-visible, a:focus-visible {
   .video-diagnostics .video-error { grid-column: auto; }
   .emergency-control-card form { align-items: stretch; flex-direction: column; }
   .control-links { grid-template-columns: 1fr; }
+  .finance-member-add { grid-template-columns: 1fr; }
+  .finance-member-add label { grid-column: auto; }
+  .finance-member-row { align-items: start; }
 }
 
 @media (max-width: 360px) {
@@ -796,6 +814,8 @@ button:focus-visible, a:focus-visible {
 .syllabus-list summary span { display: flex; gap: 14px; }
 .syllabus-list summary strong { color: var(--teal-500); font: .75rem var(--font-jetbrains); }
 .syllabus-list p { margin: 0 0 18px 44px; color: var(--slate-600); font-size: .8rem; }
+.syllabus-lessons { display: grid; gap: 8px; margin: 0 0 18px 44px; padding: 0; list-style: none; }
+.syllabus-lessons li { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--slate-600); font-size: .85rem; }
 .teacher-bio { display: flex; gap: 18px; align-items: flex-start; }
 .review-score { display: flex; gap: 20px; align-items: center; color: var(--gold-500); }
 .review-score strong { color: var(--navy-900); font: 700 3rem var(--font-jetbrains); }

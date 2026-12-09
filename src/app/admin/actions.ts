@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { requireServerRoles } from "@/lib/auth/authorization";
 
 export async function changeUserRole(userId: string, role: "student" | "teacher" | "admin" | "developer") {
@@ -15,5 +16,41 @@ export async function changeUserRole(userId: string, role: "student" | "teacher"
 
   revalidatePath("/admin");
   revalidatePath("/developer");
+  return { ok: true };
+}
+
+export async function addFinanceMember(userId: string) {
+  const auth = await requireServerRoles(["admin", "developer"]);
+  if ("error" in auth) return { error: auth.error };
+
+  const parsedUserId = z.string().uuid().safeParse(userId);
+  if (!parsedUserId.success) return { error: "Select a valid student account." };
+
+  const { data, error } = await auth.supabase.rpc("add_finance_member", {
+    target_user_id: parsedUserId.data,
+  });
+  if (error) return { error: "Unable to add this Finance member." };
+  if (!data) return { error: "This account is already a Finance member." };
+
+  revalidatePath("/admin");
+  revalidatePath("/finance");
+  return { ok: true };
+}
+
+export async function removeFinanceMember(userId: string) {
+  const auth = await requireServerRoles(["admin", "developer"]);
+  if ("error" in auth) return { error: auth.error };
+
+  const parsedUserId = z.string().uuid().safeParse(userId);
+  if (!parsedUserId.success) return { error: "Select a valid Finance member." };
+
+  const { data, error } = await auth.supabase.rpc("remove_finance_member", {
+    target_user_id: parsedUserId.data,
+  });
+  if (error) return { error: "Unable to remove this Finance member." };
+  if (!data) return { error: "This account is not a Finance member." };
+
+  revalidatePath("/admin");
+  revalidatePath("/finance");
   return { ok: true };
 }

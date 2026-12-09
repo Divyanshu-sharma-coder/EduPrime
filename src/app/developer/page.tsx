@@ -49,7 +49,7 @@ export default async function DeveloperPage({ searchParams }: { searchParams: Pr
     selectedCourseId
       ? supabase
         .from("courses")
-        .select("id, title, slug, description, status, teacher_id, created_at, updated_at, modules(id, title, position, lessons(id, title, position, is_preview, mux_upload_id, mux_asset_id, mux_playback_id, video_status, video_error, video_ready_at))")
+        .select("id, title, slug, description, status, teacher_id, created_at, updated_at, modules(id, title, position, lessons(id, title, position, is_preview, is_published, mux_upload_id, mux_asset_id, mux_playback_id, video_status, video_error, video_ready_at))")
         .eq("id", selectedCourseId)
         .maybeSingle()
       : Promise.resolve({ data: null, error: null }),

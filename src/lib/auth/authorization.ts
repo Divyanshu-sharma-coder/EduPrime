@@ -53,3 +53,25 @@ export async function requireServerRoles(allowedRoles: readonly PlatformRole[]) 
   }
   return context;
 }
+
+export async function requireFinanceAccess() {
+  const context = await getAuthorizationContext();
+  if (context.error) {
+    const status = context.error === "You must be signed in." ? 401 as const : 500 as const;
+    return { ...context, status };
+  }
+  if (context.role === "admin" || context.role === "developer") return context;
+  if (context.role !== "student") {
+    return { supabase: context.supabase, error: "Finance access is restricted to authorized Finance members." as const, status: 403 as const };
+  }
+
+  const { data: membership, error } = await context.supabase
+    .from("finance_memberships")
+    .select("user_id")
+    .eq("user_id", context.user.id)
+    .maybeSingle();
+  if (error) return { supabase: context.supabase, error: "Unable to verify Finance access." as const, status: 500 as const };
+  if (!membership) return { supabase: context.supabase, error: "Finance access is restricted to authorized Finance members." as const, status: 403 as const };
+
+  return context;
+}
