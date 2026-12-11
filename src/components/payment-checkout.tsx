@@ -233,11 +233,7 @@ export function PaymentCheckout({
               <div><span>GST / tax (not configured)</span><strong>{formatCurrency(0)}</strong></div>
               <div className="checkout-total"><span>Total payable</span><strong>{formatCurrency(course.price)}</strong></div>
             </div>
-            <div className="checkout-security">
-              <ShieldCheck size={19} />
-              <p><strong>Secure payment</strong><span>Payments are processed securely by Razorpay. EduPrime never stores your card or banking credentials.</span></p>
-              <LockKeyhole size={17} />
-            </div>
+            
             {error ? <p className="checkout-error" role="alert">{error}</p> : null}
             <button
               className="btn btn-gold checkout-submit"
