@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image, { type ImageLoaderProps } from "next/image";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -14,7 +14,6 @@ import { getCourseThumbnailUrl, initials, sanitizeCourseHtml } from "@/lib/cours
 import { Container, Section } from "./ui";
 import { Footer } from "./footer";
 import { Navbar } from "./site-shell";
-import { createClient } from "@/lib/supabase/browser";
 
 const filters = ["All", "School", "JEE", "NEET", "Skills"];
 const levels = ["All levels", "Beginner", "Intermediate", "Advanced"];
@@ -100,31 +99,19 @@ function CourseVisual({ course }: { course: CatalogCourse }) {
   return <div className="detail-visual">{thumbnail ? <CourseImage src={thumbnail} alt="" preload /> : <span className="detail-placeholder">{initials(course.title)}</span>}<span className="catalog-badge">{course.category_id || "General"} · {course.level}</span></div>;
 }
 
-function EnrolButton({ slug, mobile = false }: { slug: string; mobile?: boolean }) {
+function EnrolButton({ courseId, mobile = false }: { courseId: string; mobile?: boolean }) {
   const router = useRouter();
+  const loadingRef = useRef(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  async function handleClick() {
+  function handleClick() {
+    if (loadingRef.current) return;
+    loadingRef.current = true;
     setLoading(true);
-    setError(null);
-    const { data, error: userError } = await createClient().auth.getUser();
-    if (userError) {
-      setError("Please try again.");
-      setLoading(false);
-      return;
-    }
-
-    if (!data.user) {
-      router.push(`/login?next=${encodeURIComponent(`/courses/${slug}#enrol`)}`);
-      return;
-    }
-
-    window.location.hash = "enrol";
-    setLoading(false);
+    router.push(`/checkout/${encodeURIComponent(courseId)}`);
   }
 
-  return <><button className="btn btn-gold" type="button" onClick={handleClick} disabled={loading}>{loading ? "Checking..." : "Enrol now"}{!mobile && <ArrowRight size={16} />}</button>{error ? <span className="auth-error" role="alert">{error}</span> : null}</>;
+  return <button className="btn btn-gold" type="button" onClick={handleClick} disabled={loading} aria-busy={loading}>{loading ? "Opening checkout..." : "Enrol now"}{!mobile && <ArrowRight size={16} />}</button>;
 }
 
 function CourseTabs({ course }: { course: CatalogCourse }) {
@@ -135,7 +122,7 @@ function CourseTabs({ course }: { course: CatalogCourse }) {
 
 export function CourseDetailPage({ course }: { course: CatalogCourse }) {
   const [previewOpen, setPreviewOpen] = useState(false);
-  return <PublicShell><Section className="detail-hero"><Container><Link className="back-link" href="/courses"><ArrowLeft size={16} /> All courses</Link><div className="detail-hero-grid"><div><div className="catalog-rating"><span>{course.category_id || "General"} · {course.level}</span></div><h1>{course.title}</h1><p>{course.short_description || course.description}</p><div className="detail-byline"><div className="teacher-avatar small">{initials(course.teacher_name)}</div><span>Created by <strong>{course.teacher_name}</strong></span></div></div><CourseVisual course={course} /></div></Container></Section><Section className="detail-content"><Container><div className="detail-layout"><div><CourseTabs course={course} /></div><aside className="enrol-card" id="enrol"><span className="section-kicker">Start learning</span><h2>Build your momentum.</h2><div className="enrol-price">₹{course.price.toLocaleString("en-IN")} <small>one-time</small></div><ul><li><Check size={16} /> Published course access</li><li><Check size={16} /> Structured modules and lessons</li><li><Check size={16} /> Study materials where available</li></ul><EnrolButton slug={course.slug} /></aside></div></Container></Section><div className="mobile-enrol-bar"><strong>₹{course.price.toLocaleString("en-IN")}</strong><EnrolButton slug={course.slug} mobile /></div>{previewOpen && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Preview lesson"><div className="preview-modal"><button className="modal-close" type="button" onClick={() => setPreviewOpen(false)} aria-label="Close preview"><X size={20} /></button><div className="preview-player"><Play size={40} fill="currentColor" /></div><span className="section-kicker">Course preview</span><h2>{course.title}</h2><p>Preview content will be available when a lesson preview is configured.</p></div></div>}</PublicShell>;
+  return <PublicShell><Section className="detail-hero"><Container><Link className="back-link" href="/courses"><ArrowLeft size={16} /> All courses</Link><div className="detail-hero-grid"><div><div className="catalog-rating"><span>{course.category_id || "General"} · {course.level}</span></div><h1>{course.title}</h1><p>{course.short_description || course.description}</p><div className="detail-byline"><div className="teacher-avatar small">{initials(course.teacher_name)}</div><span>Created by <strong>{course.teacher_name}</strong></span></div></div><CourseVisual course={course} /></div></Container></Section><Section className="detail-content"><Container><div className="detail-layout"><div><CourseTabs course={course} /></div><aside className="enrol-card" id="enrol"><span className="section-kicker">Start learning</span><h2>Build your momentum.</h2><div className="enrol-price">₹{course.price.toLocaleString("en-IN")} <small>one-time</small></div><ul><li><Check size={16} /> Published course access</li><li><Check size={16} /> Structured modules and lessons</li><li><Check size={16} /> Study materials where available</li></ul>{course.status === "published" ? <EnrolButton courseId={course.id} /> : <p className="teacher-description">This course is not currently open for enrollment.</p>}</aside></div></Container></Section>{course.status === "published" ? <div className="mobile-enrol-bar"><strong>₹{course.price.toLocaleString("en-IN")}</strong><EnrolButton courseId={course.id} mobile /></div> : null}{previewOpen && <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Preview lesson"><div className="preview-modal"><button className="modal-close" type="button" onClick={() => setPreviewOpen(false)} aria-label="Close preview"><X size={20} /></button><div className="preview-player"><Play size={40} fill="currentColor" /></div><span className="section-kicker">Course preview</span><h2>{course.title}</h2><p>Preview content will be available when a lesson preview is configured.</p></div></div>}</PublicShell>;
 }
 
 const contactSchema = z.object({ name: z.string().min(2, "Please enter your name"), email: z.string().email("Enter a valid email address"), message: z.string().min(10, "Tell us a little more (10 characters minimum)") });

@@ -17,6 +17,7 @@ const razorpayPaymentSchema = z.object({
   amount: z.number().int().safe(),
   currency: z.string().length(3),
   status: z.string().min(1),
+  method: z.string().max(40).optional(),
 });
 
 export class RazorpayConfigurationError extends Error {

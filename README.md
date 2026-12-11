@@ -41,4 +41,6 @@ Copy `.env.example` to `.env.local` and replace the placeholders with server-sid
 
 Configure the Razorpay webhook URL as `/api/webhooks/razorpay` for `payment.captured`, `payment.failed`, and `payment.authorized` events. Use the webhook secret separately from the API key secret. The order and verification APIs derive prices from published course records; the browser must not provide the charge amount. Apply the Supabase migrations in order before using payment routes.
 
+Published course Enrol buttons open `/checkout/[courseId]`. Successful checkout responses are verified server-side before `/checkout/success` displays a confirmed payment; that page polls the signed-in student's payment status while webhook confirmation is pending.
+
 Run `npm run test:payments` for payment helper tests. Database integration cases run only when `SUPABASE_TEST_URL` is a local Supabase URL and `SUPABASE_TEST_SERVICE_ROLE_KEY` is configured.
